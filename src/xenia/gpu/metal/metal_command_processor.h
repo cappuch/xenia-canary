@@ -10,8 +10,12 @@
 #ifndef XENIA_GPU_METAL_METAL_COMMAND_PROCESSOR_H_
 #define XENIA_GPU_METAL_METAL_COMMAND_PROCESSOR_H_
 
+#include <memory>
+
 #include "xenia/gpu/command_processor.h"
 #include "xenia/gpu/metal/metal_graphics_system.h"
+#include "xenia/gpu/metal/metal_pipeline_cache.h"
+#include "xenia/gpu/metal/metal_shared_memory.h"
 #include "xenia/gpu/xenos.h"
 #include "xenia/kernel/kernel_state.h"
 
@@ -25,9 +29,16 @@ class MetalCommandProcessor : public CommandProcessor {
                         kernel::KernelState* kernel_state);
   ~MetalCommandProcessor() override;
 
-  void TracePlaybackWroteMemory(uint32_t base_ptr, uint32_t length) override;
+  void ClearCaches() override;
 
+  void TracePlaybackWroteMemory(uint32_t base_ptr, uint32_t length) override;
   void RestoreEdramSnapshot(const void* snapshot) override;
+
+  // Returns id<MTLDevice> as void* — usable in .mm subsystem files.
+  void* GetMetalDevice() const;
+
+  MetalSharedMemory* shared_memory() const { return shared_memory_.get(); }
+  MetalPipelineCache* pipeline_cache() const { return pipeline_cache_.get(); }
 
  protected:
   bool SetupContext() override;
@@ -37,6 +48,10 @@ class MetalCommandProcessor : public CommandProcessor {
                  IndexBufferInfo* index_buffer_info,
                  bool major_mode_explicit) override;
   bool IssueCopy() override;
+
+ private:
+  std::unique_ptr<MetalSharedMemory> shared_memory_;
+  std::unique_ptr<MetalPipelineCache> pipeline_cache_;
 };
 
 }  // namespace metal

@@ -825,4 +825,25 @@ if(WIN32)
   target_sources(libavformat PRIVATE FFmpeg/libavformat/file_open.c)
 endif()
 target_link_libraries(libavformat PRIVATE libavutil libavcodec)
+
+# ==============================================================================
+# SPIRV-Cross (Metal backend: SPIR-V → MSL shader translation, Apple only)
+# ==============================================================================
+if(APPLE)
+  include(FetchContent)
+  FetchContent_Declare(spirv_cross
+    GIT_REPOSITORY https://github.com/KhronosGroup/SPIRV-Cross.git
+    GIT_TAG        vulkan-sdk-1.3.280.0
+  )
+  set(SPIRV_CROSS_CLI              OFF CACHE BOOL "" FORCE)
+  set(SPIRV_CROSS_ENABLE_TESTS     OFF CACHE BOOL "" FORCE)
+  set(SPIRV_CROSS_ENABLE_GLSL      ON  CACHE BOOL "" FORCE)
+  set(SPIRV_CROSS_ENABLE_HLSL      OFF CACHE BOOL "" FORCE)
+  set(SPIRV_CROSS_ENABLE_MSL       ON  CACHE BOOL "" FORCE)
+  set(SPIRV_CROSS_ENABLE_CPP       OFF CACHE BOOL "" FORCE)
+  set(SPIRV_CROSS_ENABLE_REFLECT   OFF CACHE BOOL "" FORCE)
+  set(SPIRV_CROSS_ENABLE_UTIL      OFF CACHE BOOL "" FORCE)
+  set(SPIRV_CROSS_SKIP_INSTALL     ON  CACHE BOOL "" FORCE)
+  FetchContent_MakeAvailable(spirv_cross)
+endif()
 ffmpeg_common(libavformat)

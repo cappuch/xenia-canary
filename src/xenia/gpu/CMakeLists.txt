@@ -3,7 +3,9 @@ xe_platform_sources(xenia-gpu ${CMAKE_CURRENT_SOURCE_DIR})
 if(APPLE)
   # On macOS: keep spirv_* sources (used by the Metal backend via SPIRV-Cross),
   # but exclude Vulkan-specific glslang dependency.
+  # spirv_cross_SOURCE_DIR is set by FetchContent_MakeAvailable(spirv_cross).
   target_include_directories(xenia-gpu PRIVATE
+    $<$<BOOL:${spirv_cross_SOURCE_DIR}>:${spirv_cross_SOURCE_DIR}>
     ${PROJECT_SOURCE_DIR}/third_party/SPIRV-Cross
   )
   target_link_libraries(xenia-gpu PUBLIC dxbc fmt snappy xxhash xenia-base xenia-ui)

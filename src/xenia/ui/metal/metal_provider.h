@@ -29,12 +29,16 @@ class MetalProvider : public GraphicsProvider {
 
   ~MetalProvider() override;
 
+  // Plain C++ accessors (void* to keep header ObjC-free).
+  void* device_opaque() const { return device_opaque_; }
+  void* command_queue_opaque() const { return command_queue_opaque_; }
+
 #ifdef __OBJC__
   id<MTLDevice> device() const {
-    return reinterpret_cast<id<MTLDevice>>(device_opaque_);
+    return (__bridge id<MTLDevice>)device_opaque_;
   }
   id<MTLCommandQueue> command_queue() const {
-    return reinterpret_cast<id<MTLCommandQueue>>(command_queue_opaque_);
+    return (__bridge id<MTLCommandQueue>)command_queue_opaque_;
   }
 #endif  // __OBJC__
 
