@@ -32,6 +32,7 @@ function(xe_platform_sources target base_path)
     "${base_path}/*.cpp"
     "${base_path}/*.c"
     "${base_path}/*.inc"
+    "${base_path}/*.mm"
   )
 
   # Build exclude patterns
@@ -62,6 +63,13 @@ function(xe_platform_sources target base_path)
   if(WIN32)
     file(${glob_mode} _plat_sources      "${base_path}/*_win.h"
       "${base_path}/*_win.cc"
+    )
+  elseif(APPLE)
+    file(${glob_mode} _plat_sources      "${base_path}/*_mac.h"
+      "${base_path}/*_mac.cc"
+      "${base_path}/*_mac.mm"
+      "${base_path}/*_posix.h"
+      "${base_path}/*_posix.cc"
     )
   elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     file(${glob_mode} _plat_sources      "${base_path}/*_posix.h"

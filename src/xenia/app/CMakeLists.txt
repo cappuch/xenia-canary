@@ -31,6 +31,17 @@ if(WIN32)
       PROPERTIES COMPILE_OPTIONS "/arch:SSE2"
     )
   endif()
+elseif(APPLE)
+  target_sources(xenia-app PRIVATE
+    ${PROJECT_SOURCE_DIR}/src/xenia/base/main_init_posix.cc
+    ${PROJECT_SOURCE_DIR}/src/xenia/ui/windowed_app_main_mac.mm
+  )
+  if(XE_TARGET_X86_64)
+    set_source_files_properties(
+      ${PROJECT_SOURCE_DIR}/src/xenia/base/main_init_posix.cc
+      PROPERTIES COMPILE_OPTIONS "-msse2;-mno-avx"
+    )
+  endif()
 else()
   target_sources(xenia-app PRIVATE
     ${PROJECT_SOURCE_DIR}/src/xenia/base/main_init_posix.cc
@@ -84,6 +95,19 @@ if(NOT APPLE)
     xenia-gpu-vulkan
     xenia-ui-vulkan
     glslang-spirv
+  )
+endif()
+
+# Metal backend (macOS only)
+if(APPLE)
+  target_link_libraries(xenia-app PRIVATE
+    xenia-gpu-metal
+    xenia-ui-metal
+    "-framework Metal"
+    "-framework MetalKit"
+    "-framework QuartzCore"
+    "-framework Cocoa"
+    "-framework AppKit"
   )
 endif()
 

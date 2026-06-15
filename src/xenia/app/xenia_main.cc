@@ -48,7 +48,9 @@
 
 // Available graphics systems:
 #include "xenia/gpu/null/null_graphics_system.h"
-#if !XE_PLATFORM_MAC
+#if XE_PLATFORM_MAC
+#include "xenia/gpu/metal/metal_graphics_system.h"
+#else
 #include "xenia/gpu/vulkan/vulkan_graphics_system.h"
 #endif
 #if XE_PLATFORM_WIN32
@@ -69,6 +71,10 @@
 #define APU_OPTIONS "[any, nop, sdl, xaudio2]"
 #define GPU_OPTIONS "[any, d3d12, vulkan, null]"
 #define HID_OPTIONS "[any, nop, sdl, winkey, xinput]"
+#elif XE_PLATFORM_MAC
+#define APU_OPTIONS "[any, nop, sdl]"
+#define GPU_OPTIONS "[any, metal, null]"
+#define HID_OPTIONS "[any, nop, sdl]"
 #elif XE_PLATFORM_LINUX
 #define APU_OPTIONS "[any, alsa, nop, sdl]"
 #define GPU_OPTIONS "[any, vulkan, null]"
@@ -408,7 +414,9 @@ std::unique_ptr<gpu::GraphicsSystem> EmulatorApp::CreateGraphicsSystem() {
 #if XE_PLATFORM_WIN32
   factory.Add<gpu::d3d12::D3D12GraphicsSystem>("d3d12");
 #endif  // XE_PLATFORM_WIN32
-#if !XE_PLATFORM_MAC
+#if XE_PLATFORM_MAC
+  factory.Add<gpu::metal::MetalGraphicsSystem>("metal");
+#else
   factory.Add<gpu::vulkan::VulkanGraphicsSystem>("vulkan");
 #endif
   std::unique_ptr<gpu::GraphicsSystem> gpu_implementation =
